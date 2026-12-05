@@ -1,14 +1,14 @@
 //+------------------------------------------------------------------+
-//|                                                  Z9_DZTrader_PRO.mq4  (BUILD 5.51) |
+//|                                                  Z9_DZTrader_PRO.mq4  (BUILD 5.69) |
 //|                              Copyright 2026, Z9 DZ-Trader PRO |
 //|                                   Gold Multi-Strategy Breakout EA |
 //+------------------------------------------------------------------+
 #property copyright "Copyright 2026, Z9 DZ-Trader PRO"
 #property link      "https://example.com"
-#property version   "5.68"
+#property version   "5.69"
 #property strict
 #property description "Z9 DZ-Trader PRO - Multi-Strategy Breakout EA for MetaTrader 4"
-#property description "Z9 DZ-Trader PRO - BUILD 5.68: real-data mini candlestick chart in the free middle area (pixel space)"
+#property description "Z9 DZ-Trader PRO - BUILD 5.69: Mockup 7 bitmap UI asset edition (trading logic unchanged)"
 
 //--- Enums
 enum ENUM_LOT_SIZING
@@ -120,7 +120,7 @@ extern color            InpPanelCardColor      = C'14,23,38';    // GOLD X9 alte
 extern color            InpPanelHeaderColor    = C'59,130,246';  // GOLD X9 blue accent (#3B82F6)
 extern color            InpPanelTextColor      = C'232,240,252'; // Primary text (#E8F0FC)
 extern color            InpPanelMutedColor     = C'140,155,180'; // Muted label (#8C9BB4)
-extern bool             InpMiniChart          = true;   // BUILD 5.68: draw a mini candlestick chart in the free middle area
+extern bool             InpMiniChart          = true;   // Draw the mini candlestick chart in the free middle area
 extern int              InpMiniChartBars       = 36;     // Mini chart bars (8..48)
 extern string           InpMiniChartSym        = "";     // Mini chart symbol ("" = current)
 extern int              InpMiniChartTF         = 0;      // Mini chart timeframe (0 = current)
@@ -602,7 +602,7 @@ int OnInit()
    NormaliseSkinFolder();
    string skin_log_dir = m_skin_dir;
    if(StringLen(skin_log_dir) == 0) skin_log_dir = "Z9_DZTrader_PRO\\";
-   Print("Z9 DZ-Trader PRO v5.68  skin folder -> ", TerminalInfoString(TERMINAL_DATA_PATH),
+   Print("Z9 DZ-Trader PRO v5.69  skin folder -> ", TerminalInfoString(TERMINAL_DATA_PATH),
          "\\MQL4\\Images\\", skin_log_dir, "*", InpSkinExt,
          (InpUseImageSkin ? "   [LEGACY IMAGE SKIN ON]" : (InpUseMockup7Layout ? "   [MOCKUP 7 BMP SET ENABLED]" : "   [VECTOR UI]")));
    m_gv_prefix        = StringFormat("Z9DZ_%d_%s_%d_", AccountNumber(), Symbol(), InpMagicNumber);
@@ -632,6 +632,16 @@ int OnInit()
       PrintFormat("Z9: Mockup 7 requested but this chart is below its minimum usable size (current %d x %d; requires about 1000 x 600 plus panel space). Responsive legacy layout is active.", m_last_chart_w, m_last_chart_h);
    else if(!InpUseMockup7Layout)
       Print("Z9: Mockup 7 is disabled by the current EA input/preset. Set InpUseMockup7Layout=true to display it.");
+   else if(m_lay_mockup7)
+     {
+      bool m7_native_bitmap_set = (m_lay_hud_w == 402 && m_lay_hud_h == 345 &&
+                                   m_lay_pa_w == 871 && m_lay_eq_w == 610 && m_lay_eq_h == 290 &&
+                                   m_lay_matrix_w == 663 && m_lay_matrix_h == 290);
+      if(m7_native_bitmap_set)
+         Print("Z9: Mockup 7 ACTIVE - pixel-aligned v5.69 bitmap asset set is selected.");
+      else
+         Print("Z9: Mockup 7 ACTIVE - responsive layout is selected for this chart size.");
+     }
 
    bool can_render = (!IsTesting() || IsVisualMode());
    if(can_render)
@@ -656,7 +666,7 @@ int OnInit()
    else
       Print("Z9: legacy image skin is OFF; Mockup 7 uses the dedicated m7_*.bmp assets automatically when InpUseMockup7Layout=true. Assets path: MQL4\\Images\\Z9_DZTrader_PRO.");
 
-   Print("Z9 DZ-Trader PRO v5.68 Initialized.");
+   Print("Z9 DZ-Trader PRO v5.69 (Mockup 7 asset edition) Initialized.");
    return(INIT_SUCCEEDED);
   }
 
@@ -2663,18 +2673,24 @@ void LayoutRecalc()
    if(m_lay_bot < 360) m_lay_bot = ch;
    if(m_lay_bot < 360) m_lay_bot = 360;
 
-   //--- Selected Mockup #7: HUD + analyser on the top row; equity + strategy
-   //--- matrix on the bottom row. Geometry scales against the approved 1283x645
-   //--- MT4 chart-safe canvas; trading/strategy logic is untouched.
+   //--- Selected Mockup #7: use the supplied pixel-aligned bitmap geometry
+   //--- whenever the chart can fit it; smaller charts use responsive M7 vectors.
    int m7_x = MathMax(0, InpPanelX);
    int m7_y = (InpPanelY > 0) ? InpPanelY : 8;
    int m7_w = cw - m7_x;
    int m7_h = m_lay_bot - m7_y;
    // The analyser reserves 60 px for its header, 184 px for its summary/KPIs,
-   // and at least three 22 px rows; smaller charts use the legacy responsive layout.
+   // and at least three 22 px rows; smaller charts use the responsive layout.
    if(InpUseMockup7Layout && m7_w >= 1000 && ch >= 600 && m7_h >= 580)
      {
       m_lay_mockup7 = true;
+      if(m7_w >= 1280 && m7_h >= 645)
+        {
+         int m7_center_offset = MathMax(0, (m7_w - 1283) / 2);
+         m7_x += m7_center_offset; // center native Mockup 7 artwork on wide charts
+         m7_w = 1283;
+         m7_h = 645;
+        }
       double sx = (double)m7_w / 1283.0;
       double sy = (double)m7_h / 645.0;
       m_lay_hud_x = m7_x;
@@ -2688,11 +2704,11 @@ void LayoutRecalc()
       m_lay_eq_x  = m7_x;
       m_lay_eq_w  = (int)MathRound(610.0 * sx);
       m_lay_eq_h  = (int)MathRound(290.0 * sy);
-      m_lay_eq_y  = m_lay_bot - (m_eq_minimized ? 34 : m_lay_eq_h);
+      m_lay_eq_y  = m7_y + m7_h - (m_eq_minimized ? 34 : m_lay_eq_h);
       m_lay_matrix_x = m7_x + (int)MathRound(620.0 * sx);
       m_lay_matrix_y = m7_y + (int)MathRound(355.0 * sy);
       m_lay_matrix_w = m7_x + m7_w - m_lay_matrix_x;
-      m_lay_matrix_h = m_lay_bot - m_lay_matrix_y;
+      m_lay_matrix_h = m7_y + m7_h - m_lay_matrix_y;
       m_lay_top_x = 0;
       m_lay_top_y = 0;
       m_lay_top_w = 0;
@@ -3698,7 +3714,7 @@ void RenderHudExtension(int x, int y, int width, int height, bool halted)
       ObjectDelete(0, StringFormat("%sExtD%d", GUI_PREFIX, rz));
      }
 
-   CreateOrUpdateTextAnchored(GUI_PREFIX + "ExtBuild", "Z9 DZ-TRADER PRO  |  BUILD 5.68", x + width / 2, y + height - 17, C'96,110,132', 7, false, "Consolas", ANCHOR_CENTER);
+   CreateOrUpdateTextAnchored(GUI_PREFIX + "ExtBuild", "Z9 DZ-TRADER PRO  |  BUILD 5.69", x + width / 2, y + height - 17, C'96,110,132', 7, false, "Consolas", ANCHOR_CENTER);
   }
 
 //--- trading session label for the account block

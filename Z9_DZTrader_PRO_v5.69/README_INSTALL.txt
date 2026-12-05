@@ -1,4 +1,4 @@
-Z9 DZ-Trader PRO - BUILD 5.68 / MOCKUP 7 UI
+Z9 DZ-Trader PRO - BUILD 5.69 / MOCKUP 7 ASSET EDITION
 
 MOCKUP 7 INTERFACE (selected layout)
 
@@ -19,11 +19,13 @@ MOCKUP 7 INTERFACE (selected layout)
   rename or separate the m7_*.bmp files. Dynamic prices, account values,
   strategy state and labels are drawn by the EA over the static bitmap frames.
 
-  For the intended 1283x653 chart-client layout, all main bitmap frames are
-  pixel-aligned to the approved Mockup 7 geometry. Mockup 7 requires roughly
-  a 1000x600 or larger chart client; below that size the EA reports the reason
-  and falls back to its responsive legacy layout. If a saved MT4 .set file
-  overrides the input, set InpUseMockup7Layout=true in the EA properties.
+  On chart clients at least 1283x653, the EA uses the native pixel-aligned
+  Mockup 7 bitmap geometry and centers it horizontally; larger charts keep the
+  same artwork dimensions. Smaller charts use the responsive Mockup 7 layout.
+  The layout needs roughly 1000x600 or more; below that size the EA reports why
+  it fell back. If a saved MT4 .set file overrides the input, set
+  InpUseMockup7Layout=true in the EA properties. The Experts log identifies
+  whether the native bitmap set or responsive layout is active.
 
 INSTALL
   1. Copy MQL4\Experts\Z9_DZTrader_PRO.mq4 into the terminal's MQL4\Experts\.

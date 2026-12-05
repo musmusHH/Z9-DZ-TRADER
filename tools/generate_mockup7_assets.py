@@ -9,7 +9,7 @@ import math
 import struct
 from pathlib import Path
 
-OUT = Path(__file__).resolve().parents[1] / "Z9_DZTrader_PRO_v5.68" / "MQL4" / "Images" / "Z9_DZTrader_PRO"
+OUT = Path(__file__).resolve().parents[1] / "Z9_DZTrader_PRO_v5.69" / "MQL4" / "Images" / "Z9_DZTrader_PRO"
 
 CHART = (19, 23, 34)       # #131722
 PANEL = (17, 27, 44)       # #111B2C
