@@ -5105,19 +5105,19 @@ void RenderMockup7Analyser()
       CreateOrUpdateTextAnchored(rp + "Roi", StringFormat("%+.2f%%", m_pa_days[r].gain_pct), daily_x + daily_w - 12, ry + 4, roi_color, 7, true, "Consolas", ANCHOR_RIGHT_UPPER);
      }
 
-   PeriodStat total = m_pa_period[3];
-   double total_wr = (total.wins + total.losses > 0) ? 100.0 * (double)total.wins / (double)(total.wins + total.losses) : 0.0;
-   double expectancy = (total.trades > 0) ? total.net / (double)total.trades : 0.0;
-   double avg_win = (total.wins > 0) ? total.gp / (double)total.wins : 0.0;
-   double avg_loss = (total.losses > 0) ? total.gl / (double)total.losses : 0.0;
+   double total_wr = (m_pa_period[3].wins + m_pa_period[3].losses > 0)
+                     ? 100.0 * (double)m_pa_period[3].wins / (double)(m_pa_period[3].wins + m_pa_period[3].losses) : 0.0;
+   double expectancy = (m_pa_period[3].trades > 0) ? m_pa_period[3].net / (double)m_pa_period[3].trades : 0.0;
+   double avg_win = (m_pa_period[3].wins > 0) ? m_pa_period[3].gp / (double)m_pa_period[3].wins : 0.0;
+   double avg_loss = (m_pa_period[3].losses > 0) ? m_pa_period[3].gl / (double)m_pa_period[3].losses : 0.0;
 
    CreateOrUpdateText(GUI_PA_PREFIX + "M7SummaryTitle", "SUMMARY", summary_x + 10, py + 57, CLR_CYAN, 7, true, "Segoe UI");
    string s_lab[7], s_val[7];
    color s_col[7];
-   s_lab[0] = "NET PROFIT";    s_val[0] = PaSigned(total.net); s_col[0] = (total.net >= 0.0 ? CLR_POSITIVE : CLR_NEGATIVE);
-   s_lab[1] = "GROSS PROFIT";  s_val[1] = StringFormat("+$%.2f", total.gp); s_col[1] = CLR_POSITIVE;
-   s_lab[2] = "GROSS LOSS";    s_val[2] = StringFormat("-$%.2f", total.gl); s_col[2] = CLR_NEGATIVE;
-   s_lab[3] = "PROFIT FACTOR"; s_val[3] = StringFormat("%.2f", PeriodPF(total)); s_col[3] = CLR_CYAN;
+   s_lab[0] = "NET PROFIT";    s_val[0] = PaSigned(m_pa_period[3].net); s_col[0] = (m_pa_period[3].net >= 0.0 ? CLR_POSITIVE : CLR_NEGATIVE);
+   s_lab[1] = "GROSS PROFIT";  s_val[1] = StringFormat("+$%.2f", m_pa_period[3].gp); s_col[1] = CLR_POSITIVE;
+   s_lab[2] = "GROSS LOSS";    s_val[2] = StringFormat("-$%.2f", m_pa_period[3].gl); s_col[2] = CLR_NEGATIVE;
+   s_lab[3] = "PROFIT FACTOR"; s_val[3] = StringFormat("%.2f", PeriodPF(m_pa_period[3])); s_col[3] = CLR_CYAN;
    s_lab[4] = "EXPECTANCY";    s_val[4] = PaSigned(expectancy); s_col[4] = (expectancy >= 0.0 ? CLR_POSITIVE : CLR_NEGATIVE);
    s_lab[5] = "WIN RATE";      s_val[5] = StringFormat("%.1f%%", total_wr); s_col[5] = (total_wr >= 50.0 ? CLR_POSITIVE : CLR_WARNING);
    s_lab[6] = "AVG W / L";     s_val[6] = StringFormat("+$%.2f / -$%.2f", avg_win, avg_loss); s_col[6] = InpPanelTextColor;
@@ -5132,12 +5132,12 @@ void RenderMockup7Analyser()
    string p_name[4] = {"TODAY", "THIS WEEK", "THIS MONTH", "ALL TIME"};
    for(int q = 0; q < 4; q++)
      {
-      PeriodStat st = m_pa_period[q];
       int ky = py + 83 + q * 58;
-      double wr_q = (st.wins + st.losses > 0) ? 100.0 * (double)st.wins / (double)(st.wins + st.losses) : 0.0;
+      double wr_q = (m_pa_period[q].wins + m_pa_period[q].losses > 0)
+                    ? 100.0 * (double)m_pa_period[q].wins / (double)(m_pa_period[q].wins + m_pa_period[q].losses) : 0.0;
       CreateOrUpdateText(GUI_PA_PREFIX + "M7PeriodL" + IntegerToString(q), p_name[q], periods_x + 10, ky, InpPanelMutedColor, 6, true, "Segoe UI");
-      CreateOrUpdateTextAnchored(GUI_PA_PREFIX + "M7PeriodNet" + IntegerToString(q), PaSigned(st.net), periods_x + periods_w - 10, ky + 12, (st.net >= 0.0 ? CLR_POSITIVE : CLR_NEGATIVE), 8, true, "Consolas", ANCHOR_RIGHT_UPPER);
-      CreateOrUpdateText(GUI_PA_PREFIX + "M7PeriodMeta" + IntegerToString(q), StringFormat("%d TRADES  |  %.0f%% W/R  |  PF %.2f", st.trades, wr_q, PeriodPF(st)), periods_x + 10, ky + 31, InpPanelMutedColor, 6, false, "Consolas");
+      CreateOrUpdateTextAnchored(GUI_PA_PREFIX + "M7PeriodNet" + IntegerToString(q), PaSigned(m_pa_period[q].net), periods_x + periods_w - 10, ky + 12, (m_pa_period[q].net >= 0.0 ? CLR_POSITIVE : CLR_NEGATIVE), 8, true, "Consolas", ANCHOR_RIGHT_UPPER);
+      CreateOrUpdateText(GUI_PA_PREFIX + "M7PeriodMeta" + IntegerToString(q), StringFormat("%d TRADES  |  %.0f%% W/R  |  PF %.2f", m_pa_period[q].trades, wr_q, PeriodPF(m_pa_period[q])), periods_x + 10, ky + 31, InpPanelMutedColor, 6, false, "Consolas");
      }
   }
 
